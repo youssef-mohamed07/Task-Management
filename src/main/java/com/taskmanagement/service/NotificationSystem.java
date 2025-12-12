@@ -54,31 +54,52 @@ public class NotificationSystem {
         notificationLog.add(notification);
         System.out.println("📢 NOTIFICATION: " + message);
 
-        // Show GUI toast notification
-        NotificationToast.showNotification(message);
+        // Show GUI toast notification with default theme
+        NotificationToast.showInfo(message);
     }
 
     /**
      * Sends a notification when a task is created.
      */
     public void notifyTaskCreated(Task task) {
-        notify(String.format("Task created: '%s' (Priority: %s)",
-                task.getTitle(), task.getPriority()));
+        String message = String.format("Task created: '%s' (Priority: %s)",
+                task.getTitle(), task.getPriority());
+
+        String timestamp = LocalDateTime.now().format(formatter);
+        String notification = String.format("[%s] %s", timestamp, message);
+        notificationLog.add(notification);
+        System.out.println("📢 NOTIFICATION: " + message);
+
+        NotificationToast.showSuccess(message);
     }
 
     /**
      * Sends a notification when a task is updated.
      */
     public void notifyTaskUpdated(Task task) {
-        notify(String.format("Task updated: '%s' (Status: %s)",
-                task.getTitle(), task.getStatus()));
+        String message = String.format("Task updated: '%s' (Status: %s)",
+                task.getTitle(), task.getStatus());
+
+        String timestamp = LocalDateTime.now().format(formatter);
+        String notification = String.format("[%s] %s", timestamp, message);
+        notificationLog.add(notification);
+        System.out.println("📢 NOTIFICATION: " + message);
+
+        NotificationToast.showInfo(message);
     }
 
     /**
      * Sends a notification when a task is deleted.
      */
     public void notifyTaskDeleted(String taskTitle) {
-        notify(String.format("Task deleted: '%s'", taskTitle));
+        String message = String.format("Task deleted: '%s'", taskTitle);
+
+        String timestamp = LocalDateTime.now().format(formatter);
+        String notification = String.format("[%s] %s", timestamp, message);
+        notificationLog.add(notification);
+        System.out.println("📢 NOTIFICATION: " + message);
+
+        NotificationToast.showWarning(message);
     }
 
     /**

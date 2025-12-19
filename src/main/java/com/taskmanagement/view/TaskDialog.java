@@ -4,7 +4,6 @@ import com.taskmanagement.model.TaskPriority;
 import com.taskmanagement.model.TaskStatus;
 
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.time.LocalDateTime;
 
@@ -24,233 +23,204 @@ public class TaskDialog extends JDialog {
         super(owner, title, true);
         initializeComponents();
         layoutComponents();
-        setSize(600, 550);
+        setSize(550, 580);
         setLocationRelativeTo(owner);
-        getContentPane().setBackground(ColorScheme.BACKGROUND);
+        setResizable(false);
     }
 
     private void initializeComponents() {
         titleField = new JTextField(30);
         titleField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         titleField.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(ColorScheme.BORDER_LIGHT, 1),
-                BorderFactory.createEmptyBorder(8, 10, 8, 10)));
+                BorderFactory.createLineBorder(ColorScheme.BORDER, 1),
+                BorderFactory.createEmptyBorder(12, 14, 12, 14)));
 
-        descriptionArea = new JTextArea(5, 30);
+        descriptionArea = new JTextArea(4, 30);
         descriptionArea.setLineWrap(true);
         descriptionArea.setWrapStyleWord(true);
-        descriptionArea.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        descriptionArea.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        descriptionArea.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        descriptionArea.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
 
-        priorityCombo = new JComboBox<>(TaskPriority.values());
-        priorityCombo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-
-        statusCombo = new JComboBox<>(TaskStatus.values());
-        statusCombo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-
-        taskTypeCombo = new JComboBox<>(new String[] {
+        priorityCombo = createStyledCombo(TaskPriority.values());
+        statusCombo = createStyledCombo(TaskStatus.values());
+        taskTypeCombo = createStyledCombo(new String[] {
                 "Normal", "Urgent", "Recurring", "Bug", "Feature", "Improvement"
         });
-        taskTypeCombo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
 
-        // Date/time spinner
         SpinnerDateModel dateModel = new SpinnerDateModel();
         dueDateSpinner = new JSpinner(dateModel);
         JSpinner.DateEditor dateEditor = new JSpinner.DateEditor(dueDateSpinner, "yyyy-MM-dd HH:mm");
         dueDateSpinner.setEditor(dateEditor);
-        dueDateSpinner.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        dueDateSpinner.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        dueDateSpinner.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(ColorScheme.BORDER, 1),
+                BorderFactory.createEmptyBorder(8, 10, 8, 10)));
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> JComboBox<T> createStyledCombo(T[] items) {
+        JComboBox<T> combo = new JComboBox<>(items);
+        combo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        combo.setBackground(Color.WHITE);
+        combo.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(ColorScheme.BORDER, 1),
+                BorderFactory.createEmptyBorder(4, 8, 4, 8)));
+        combo.setPreferredSize(new Dimension(200, 44));
+        return combo;
     }
 
     private void layoutComponents() {
         JPanel mainPanel = new JPanel(new BorderLayout(0, 0));
         mainPanel.setBackground(ColorScheme.BACKGROUND);
-        mainPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
 
-        // Header panel
-        JPanel headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setBackground(ColorScheme.PRIMARY);
-        headerPanel.setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
+        // Header with gradient
+        JPanel headerPanel = new JPanel(new BorderLayout()) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+                GradientPaint gradient = new GradientPaint(
+                    0, 0, ColorScheme.GRADIENT_START,
+                    getWidth(), 0, ColorScheme.GRADIENT_END
+                );
+                g2.setPaint(gradient);
+                g2.fillRect(0, 0, getWidth(), getHeight());
+                g2.dispose();
+            }
+        };
+        headerPanel.setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
 
         JLabel headerLabel = new JLabel(getTitle());
-        headerLabel.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        headerLabel.setFont(new Font("Segoe UI", Font.BOLD, 22));
         headerLabel.setForeground(Color.WHITE);
-        headerPanel.add(headerLabel, BorderLayout.WEST);
 
+        headerPanel.add(headerLabel, BorderLayout.WEST);
         mainPanel.add(headerPanel, BorderLayout.NORTH);
 
-        // Form panel with card style
-        JPanel formCard = new JPanel(new GridBagLayout());
-        formCard.setBackground(Color.WHITE);
-        formCard.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createEmptyBorder(20, 20, 20, 20),
-                BorderFactory.createEmptyBorder(10, 10, 10, 10)));
+        // Form panel
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        formPanel.setBackground(Color.WHITE);
+        formPanel.setBorder(BorderFactory.createEmptyBorder(24, 28, 16, 28));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(8, 8, 8, 8);
-
-        // Title
-        gbc.gridx = 0;
-        gbc.gridy = 0;
+        gbc.insets = new Insets(8, 0, 8, 0);
         gbc.anchor = GridBagConstraints.WEST;
-        JLabel titleLabel = createFieldLabel("Title:");
-        formCard.add(titleLabel, gbc);
-        gbc.gridx = 1;
-        gbc.weightx = 1.0;
-        formCard.add(titleField, gbc);
 
-        // Description
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        gbc.weightx = 0;
-        gbc.anchor = GridBagConstraints.NORTHWEST;
-        JLabel descLabel = createFieldLabel("Description:");
-        formCard.add(descLabel, gbc);
-        gbc.gridx = 1;
-        gbc.weightx = 1.0;
+        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;
+        formPanel.add(createLabel("Title *"), gbc);
+        gbc.gridy = 1; gbc.weightx = 1.0;
+        formPanel.add(titleField, gbc);
+
+        gbc.gridy = 2; gbc.weightx = 0;
+        formPanel.add(createLabel("Description"), gbc);
+        gbc.gridy = 3; gbc.weightx = 1.0; gbc.weighty = 1.0;
         gbc.fill = GridBagConstraints.BOTH;
-        gbc.weighty = 1.0;
         JScrollPane descScroll = new JScrollPane(descriptionArea);
-        descScroll.setBorder(BorderFactory.createLineBorder(ColorScheme.BORDER_LIGHT, 1));
-        formCard.add(descScroll, gbc);
+        descScroll.setBorder(BorderFactory.createLineBorder(ColorScheme.BORDER, 1));
+        formPanel.add(descScroll, gbc);
 
-        // Priority
-        gbc.gridx = 0;
-        gbc.gridy = 2;
-        gbc.weightx = 0;
-        gbc.weighty = 0;
+        gbc.gridy = 4; gbc.weighty = 0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        JLabel priorityLabel = createFieldLabel("Priority:");
-        formCard.add(priorityLabel, gbc);
-        gbc.gridx = 1;
-        gbc.weightx = 1.0;
-        formCard.add(priorityCombo, gbc);
 
-        // Status
-        gbc.gridx = 0;
-        gbc.gridy = 3;
-        gbc.weightx = 0;
-        JLabel statusLabel = createFieldLabel("Status:");
-        formCard.add(statusLabel, gbc);
-        gbc.gridx = 1;
-        gbc.weightx = 1.0;
-        formCard.add(statusCombo, gbc);
+        JPanel comboRow1 = new JPanel(new GridLayout(1, 2, 16, 0));
+        comboRow1.setOpaque(false);
+        comboRow1.add(createFieldGroup("Type", taskTypeCombo));
+        comboRow1.add(createFieldGroup("Priority", priorityCombo));
+        formPanel.add(comboRow1, gbc);
 
-        // Task Type
-        gbc.gridx = 0;
-        gbc.gridy = 4;
-        gbc.weightx = 0;
-        JLabel typeLabel = createFieldLabel("Type:");
-        formCard.add(typeLabel, gbc);
-        gbc.gridx = 1;
-        gbc.weightx = 1.0;
-        formCard.add(taskTypeCombo, gbc);
-
-        // Due Date
-        gbc.gridx = 0;
         gbc.gridy = 5;
-        gbc.weightx = 0;
-        JLabel dateLabel = createFieldLabel("Due Date:");
-        formCard.add(dateLabel, gbc);
-        gbc.gridx = 1;
-        gbc.weightx = 1.0;
-        formCard.add(dueDateSpinner, gbc);
+        JPanel comboRow2 = new JPanel(new GridLayout(1, 2, 16, 0));
+        comboRow2.setOpaque(false);
+        comboRow2.add(createFieldGroup("Status", statusCombo));
+        comboRow2.add(createFieldGroup("Due Date", dueDateSpinner));
+        formPanel.add(comboRow2, gbc);
 
-        mainPanel.add(formCard, BorderLayout.CENTER);
+        mainPanel.add(formPanel, BorderLayout.CENTER);
 
         // Button panel
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 15));
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
         buttonPanel.setBackground(ColorScheme.BACKGROUND);
-        buttonPanel.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, ColorScheme.BORDER_LIGHT));
+        buttonPanel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createMatteBorder(1, 0, 0, 0, ColorScheme.BORDER_LIGHT),
+            BorderFactory.createEmptyBorder(16, 20, 16, 20)
+        ));
 
-        ModernButton okButton = new ModernButton("Save", ColorScheme.SUCCESS);
-        ModernButton cancelButton = new ModernButton("Cancel", ColorScheme.TEXT_SECONDARY);
-
-        okButton.addActionListener(e -> {
-            if (validateInput()) {
-                confirmed = true;
-                dispose();
-            }
-        });
+        ModernButton cancelButton = new ModernButton("Cancel", ColorScheme.PRIMARY_MEDIUM);
+        ModernButton saveButton = new ModernButton("Save Task", ColorScheme.SUCCESS);
 
         cancelButton.addActionListener(e -> {
             confirmed = false;
             dispose();
         });
 
+        saveButton.addActionListener(e -> {
+            if (validateInput()) {
+                confirmed = true;
+                dispose();
+            }
+        });
+
         buttonPanel.add(cancelButton);
-        buttonPanel.add(okButton);
+        buttonPanel.add(saveButton);
         mainPanel.add(buttonPanel, BorderLayout.SOUTH);
 
         setContentPane(mainPanel);
     }
 
-    private JLabel createFieldLabel(String text) {
+    private JLabel createLabel(String text) {
         JLabel label = new JLabel(text);
         label.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        label.setForeground(ColorScheme.TEXT_PRIMARY);
+        label.setForeground(ColorScheme.TEXT_SECONDARY);
         return label;
+    }
+
+    private JPanel createFieldGroup(String labelText, JComponent field) {
+        JPanel panel = new JPanel(new BorderLayout(0, 6));
+        panel.setOpaque(false);
+
+        JLabel label = new JLabel(labelText);
+        label.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        label.setForeground(ColorScheme.TEXT_SECONDARY);
+
+        panel.add(label, BorderLayout.NORTH);
+        panel.add(field, BorderLayout.CENTER);
+        return panel;
     }
 
     private boolean validateInput() {
         if (titleField.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Title cannot be empty",
-                    "Validation Error", JOptionPane.ERROR_MESSAGE);
+            titleField.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(ColorScheme.DANGER, 2),
+                    BorderFactory.createEmptyBorder(10, 12, 10, 12)));
+
+            JOptionPane.showMessageDialog(this,
+                    "Please enter a task title",
+                    "Required Field",
+                    JOptionPane.WARNING_MESSAGE);
+            titleField.requestFocus();
             return false;
         }
         return true;
     }
 
-    // Getters
-    public String getTaskTitle() {
-        return titleField.getText().trim();
-    }
-
-    public String getTaskDescription() {
-        return descriptionArea.getText().trim();
-    }
-
-    public TaskPriority getTaskPriority() {
-        return (TaskPriority) priorityCombo.getSelectedItem();
-    }
-
-    public TaskStatus getTaskStatus() {
-        return (TaskStatus) statusCombo.getSelectedItem();
-    }
-
-    public String getTaskType() {
-        return (String) taskTypeCombo.getSelectedItem();
-    }
+    public String getTaskTitle() { return titleField.getText().trim(); }
+    public String getTaskDescription() { return descriptionArea.getText().trim(); }
+    public TaskPriority getTaskPriority() { return (TaskPriority) priorityCombo.getSelectedItem(); }
+    public TaskStatus getTaskStatus() { return (TaskStatus) statusCombo.getSelectedItem(); }
+    public String getTaskType() { return (String) taskTypeCombo.getSelectedItem(); }
+    public boolean isConfirmed() { return confirmed; }
 
     public LocalDateTime getDueDate() {
         java.util.Date date = (java.util.Date) dueDateSpinner.getValue();
         return LocalDateTime.ofInstant(date.toInstant(), java.time.ZoneId.systemDefault());
     }
 
-    public boolean isConfirmed() {
-        return confirmed;
-    }
-
-    // Setters for editing
-    public void setTaskTitle(String title) {
-        titleField.setText(title);
-    }
-
-    public void setTaskDescription(String description) {
-        descriptionArea.setText(description);
-    }
-
-    public void setTaskPriority(TaskPriority priority) {
-        priorityCombo.setSelectedItem(priority);
-    }
-
-    public void setTaskStatus(TaskStatus status) {
-        statusCombo.setSelectedItem(status);
-    }
-
-    public void setTaskType(String type) {
-        taskTypeCombo.setSelectedItem(type);
-    }
+    public void setTaskTitle(String title) { titleField.setText(title); }
+    public void setTaskDescription(String description) { descriptionArea.setText(description); }
+    public void setTaskPriority(TaskPriority priority) { priorityCombo.setSelectedItem(priority); }
+    public void setTaskStatus(TaskStatus status) { statusCombo.setSelectedItem(status); }
+    public void setTaskType(String type) { taskTypeCombo.setSelectedItem(type); }
 
     public void setDueDate(LocalDateTime dateTime) {
         java.util.Date date = java.util.Date.from(dateTime.atZone(java.time.ZoneId.systemDefault()).toInstant());

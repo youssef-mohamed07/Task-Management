@@ -21,67 +21,306 @@ public class MainFrame extends JFrame {
     private JLabel taskCountLabel;
 
     public MainFrame() {
-        setTitle("Task Management Pro - Design Patterns Showcase");
+        setTitle("Taskify");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1280, 720);
+        setSize(1400, 800);
         setLocationRelativeTo(null);
+        setMinimumSize(new Dimension(1100, 700));
 
-        // Set application background
+        System.setProperty("awt.useSystemAAFontSettings", "on");
+        System.setProperty("swing.aatext", "true");
+
         getContentPane().setBackground(ColorScheme.BACKGROUND);
 
-        initializeMenuBar();
         initializeComponents();
         layoutComponents();
     }
 
-    private void initializeMenuBar() {
-        JMenuBar menuBar = new JMenuBar();
-        menuBar.setBackground(ColorScheme.PRIMARY);
-        menuBar.setOpaque(true);
-        menuBar.setBorderPainted(false);
+    private void initializeComponents() {
+        tableModel = new TaskTableModel();
+        taskTable = new JTable(tableModel);
+        taskTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        taskTable.setRowHeight(50);
+        taskTable.setShowGrid(false);
+        taskTable.setIntercellSpacing(new Dimension(0, 0));
+        taskTable.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        taskTable.setSelectionBackground(ColorScheme.TABLE_SELECTED);
+        taskTable.setSelectionForeground(ColorScheme.TEXT_PRIMARY);
+        taskTable.setBackground(Color.WHITE);
+        taskTable.setFillsViewportHeight(true);
 
-        // File Menu
-        JMenu fileMenu = createMenu("File");
-        JMenuItem exitItem = createMenuItem("Exit");
-        exitItem.addActionListener(e -> System.exit(0));
-        fileMenu.add(exitItem);
-        menuBar.add(fileMenu);
+        CustomTableRenderer renderer = new CustomTableRenderer();
+        for (int i = 0; i < taskTable.getColumnCount(); i++) {
+            taskTable.getColumnModel().getColumn(i).setCellRenderer(renderer);
+        }
 
-        // Users Menu
-        JMenu usersMenu = createMenu("Users");
-        JMenuItem manageUsersItem = createMenuItem("Manage Users");
-        manageUsersItem.addActionListener(e -> showUserManagement());
-        usersMenu.add(manageUsersItem);
-        menuBar.add(usersMenu);
+        taskTable.getColumnModel().getColumn(0).setPreferredWidth(100);
+        taskTable.getColumnModel().getColumn(1).setPreferredWidth(300);
+        taskTable.getColumnModel().getColumn(2).setPreferredWidth(120);
+        taskTable.getColumnModel().getColumn(3).setPreferredWidth(130);
+        taskTable.getColumnModel().getColumn(4).setPreferredWidth(100);
+        taskTable.getColumnModel().getColumn(5).setPreferredWidth(160);
 
-        // Notifications Menu
-        JMenu notificationsMenu = createMenu("Notifications");
-        JMenuItem viewNotificationsItem = createMenuItem("View History");
-        viewNotificationsItem.addActionListener(e -> showNotifications());
-        notificationsMenu.add(viewNotificationsItem);
-        menuBar.add(notificationsMenu);
+        JTableHeader header = taskTable.getTableHeader();
+        header.setBackground(ColorScheme.TABLE_HEADER);
+        header.setForeground(Color.WHITE);
+        header.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        header.setPreferredSize(new Dimension(header.getPreferredSize().width, 48));
+        header.setOpaque(true);
+        header.setReorderingAllowed(false);
 
-        // Help Menu
-        JMenu helpMenu = createMenu("Help");
-        JMenuItem aboutItem = createMenuItem("About");
-        aboutItem.addActionListener(e -> showAbout());
-        helpMenu.add(aboutItem);
-        menuBar.add(helpMenu);
+        header.setDefaultRenderer((table, value, isSelected, hasFocus, row, column) -> {
+            JLabel label = new JLabel(value != null ? value.toString() : "");
+            label.setFont(new Font("Segoe UI", Font.BOLD, 13));
+            label.setForeground(Color.WHITE);
+            label.setBackground(ColorScheme.TABLE_HEADER);
+            label.setOpaque(true);
+            label.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+            label.setHorizontalAlignment(JLabel.LEFT);
+            return label;
+        });
 
-        setJMenuBar(menuBar);
+        addButton = new ModernButton("Add Task", ColorScheme.SUCCESS);
+        editButton = new ModernButton("Edit", ColorScheme.PRIMARY_LIGHT);
+        deleteButton = new ModernButton("Delete", ColorScheme.DANGER);
+        undoButton = new ModernButton("Undo", ColorScheme.PRIMARY_MEDIUM);
+        redoButton = new ModernButton("Redo", ColorScheme.PRIMARY_MEDIUM);
+
+        sortComboBox = createStyledComboBox(new String[] {
+                "Sort by Date", "Sort by Priority", "Sort by Title", "Sort by Status"
+        });
+
+        filterComboBox = createStyledComboBox(new String[] {
+                "All Tasks", "To Do", "In Progress", "Completed", "Cancelled"
+        });
+
+        statusLabel = new JLabel("Ready");
+        statusLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        statusLabel.setForeground(ColorScheme.TEXT_MUTED);
+        statusLabel.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 10));
+
+        taskCountLabel = new JLabel("0 Tasks");
+        taskCountLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        taskCountLabel.setForeground(ColorScheme.TEXT_SECONDARY);
     }
 
-    private JMenu createMenu(String text) {
-        JMenu menu = new JMenu(text);
-        menu.setForeground(Color.WHITE);
-        menu.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        return menu;
+    private JComboBox<String> createStyledComboBox(String[] items) {
+        JComboBox<String> comboBox = new JComboBox<>(items);
+        comboBox.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        comboBox.setBackground(Color.WHITE);
+        comboBox.setForeground(ColorScheme.TEXT_PRIMARY);
+        comboBox.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        comboBox.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(ColorScheme.BORDER_LIGHT, 1),
+            BorderFactory.createEmptyBorder(4, 8, 4, 8)
+        ));
+        comboBox.setPreferredSize(new Dimension(160, 36));
+        return comboBox;
     }
 
-    private JMenuItem createMenuItem(String text) {
-        JMenuItem item = new JMenuItem(text);
-        item.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        return item;
+    private void layoutComponents() {
+        setLayout(new BorderLayout(0, 0));
+
+        // Top toolbar
+        JPanel toolbarPanel = new JPanel(new BorderLayout());
+        toolbarPanel.setBackground(ColorScheme.TOOLBAR_BACKGROUND);
+        toolbarPanel.setBorder(BorderFactory.createEmptyBorder(12, 20, 12, 20));
+
+        JPanel leftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
+        leftPanel.setOpaque(false);
+
+        JLabel titleLabel = new JLabel("Taskify");
+        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        titleLabel.setForeground(Color.WHITE);
+
+        leftPanel.add(titleLabel);
+
+        JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        rightPanel.setOpaque(false);
+
+        ModernButton usersBtn = new ModernButton("Users", ColorScheme.PRIMARY_MEDIUM);
+        ModernButton notifBtn = new ModernButton("Notifications", ColorScheme.PRIMARY_MEDIUM);
+        ModernButton aboutBtn = new ModernButton("About", ColorScheme.PRIMARY_MEDIUM);
+
+        usersBtn.addActionListener(e -> showUserManagement());
+        notifBtn.addActionListener(e -> showNotifications());
+        aboutBtn.addActionListener(e -> showAbout());
+
+        rightPanel.add(usersBtn);
+        rightPanel.add(notifBtn);
+        rightPanel.add(aboutBtn);
+
+        toolbarPanel.add(leftPanel, BorderLayout.WEST);
+        toolbarPanel.add(rightPanel, BorderLayout.EAST);
+
+        add(toolbarPanel, BorderLayout.NORTH);
+
+        // Center content
+        JPanel contentPanel = new JPanel(new BorderLayout(0, 0));
+        contentPanel.setBackground(ColorScheme.BACKGROUND);
+        contentPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        // Action bar
+        JPanel actionBar = new JPanel(new BorderLayout());
+        actionBar.setBackground(Color.WHITE);
+        actionBar.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createMatteBorder(0, 0, 1, 0, ColorScheme.BORDER_LIGHT),
+            BorderFactory.createEmptyBorder(16, 20, 16, 20)
+        ));
+
+        JPanel leftActions = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
+        leftActions.setOpaque(false);
+        leftActions.add(addButton);
+        leftActions.add(editButton);
+        leftActions.add(deleteButton);
+        leftActions.add(createVerticalSeparator());
+        leftActions.add(undoButton);
+        leftActions.add(redoButton);
+
+        JPanel rightActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+        rightActions.setOpaque(false);
+
+        JLabel sortLabel = new JLabel("Sort:");
+        sortLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        sortLabel.setForeground(ColorScheme.TEXT_SECONDARY);
+
+        JLabel filterLabel = new JLabel("Filter:");
+        filterLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        filterLabel.setForeground(ColorScheme.TEXT_SECONDARY);
+
+        rightActions.add(sortLabel);
+        rightActions.add(sortComboBox);
+        rightActions.add(Box.createHorizontalStrut(10));
+        rightActions.add(filterLabel);
+        rightActions.add(filterComboBox);
+
+        actionBar.add(leftActions, BorderLayout.WEST);
+        actionBar.add(rightActions, BorderLayout.EAST);
+
+        // Table card
+        JPanel tableCard = new JPanel(new BorderLayout());
+        tableCard.setBackground(Color.WHITE);
+        tableCard.setBorder(BorderFactory.createLineBorder(ColorScheme.BORDER_LIGHT, 1));
+
+        JPanel tableHeader = new JPanel(new BorderLayout());
+        tableHeader.setBackground(Color.WHITE);
+        tableHeader.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createMatteBorder(0, 0, 1, 0, ColorScheme.BORDER_LIGHT),
+            BorderFactory.createEmptyBorder(20, 24, 20, 24)
+        ));
+
+        JLabel tableTitle = new JLabel("My Tasks");
+        tableTitle.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        tableTitle.setForeground(ColorScheme.TEXT_PRIMARY);
+
+        tableHeader.add(tableTitle, BorderLayout.WEST);
+        tableHeader.add(taskCountLabel, BorderLayout.EAST);
+
+        JScrollPane scrollPane = new JScrollPane(taskTable);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.getViewport().setBackground(Color.WHITE);
+
+        tableCard.add(tableHeader, BorderLayout.NORTH);
+        tableCard.add(scrollPane, BorderLayout.CENTER);
+
+        JPanel mainCard = new JPanel(new BorderLayout());
+        mainCard.setBackground(Color.WHITE);
+        mainCard.setBorder(BorderFactory.createCompoundBorder(
+            new RoundedBorder(12, ColorScheme.BORDER_LIGHT),
+            BorderFactory.createEmptyBorder(0, 0, 0, 0)
+        ));
+
+        mainCard.add(actionBar, BorderLayout.NORTH);
+        mainCard.add(tableCard, BorderLayout.CENTER);
+
+        contentPanel.add(mainCard, BorderLayout.CENTER);
+
+        // Side panel
+        JPanel sidePanel = createSidePanel();
+        contentPanel.add(sidePanel, BorderLayout.EAST);
+
+        add(contentPanel, BorderLayout.CENTER);
+
+        // Status bar
+        JPanel statusBar = new JPanel(new BorderLayout());
+        statusBar.setBackground(ColorScheme.BACKGROUND_DARK);
+        statusBar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, ColorScheme.BORDER_LIGHT));
+
+        statusBar.add(statusLabel, BorderLayout.WEST);
+
+        JLabel copyrightLabel = new JLabel("Taskify 2025  ");
+        copyrightLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        copyrightLabel.setForeground(ColorScheme.TEXT_MUTED);
+        statusBar.add(copyrightLabel, BorderLayout.EAST);
+
+        add(statusBar, BorderLayout.SOUTH);
+    }
+
+    private JPanel createSidePanel() {
+        JPanel sidePanel = new JPanel();
+        sidePanel.setLayout(new BoxLayout(sidePanel, BoxLayout.Y_AXIS));
+        sidePanel.setBackground(ColorScheme.SIDEBAR_BACKGROUND);
+        sidePanel.setBorder(BorderFactory.createEmptyBorder(24, 20, 24, 20));
+        sidePanel.setPreferredSize(new Dimension(260, 0));
+
+        JLabel title = new JLabel("Design Patterns");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        title.setForeground(Color.WHITE);
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
+        sidePanel.add(title);
+        sidePanel.add(Box.createVerticalStrut(20));
+
+        String[][] patterns = {
+            {"1", "Singleton", "TaskManager"},
+            {"2", "Factory", "TaskFactory"},
+            {"3", "Observer", "TaskObserver"},
+            {"4", "Strategy", "Sort/Filter"},
+            {"5", "Command", "Undo/Redo"},
+            {"6", "Decorator", "Task Behaviors"},
+            {"7", "MVC", "Architecture"}
+        };
+
+        for (String[] pattern : patterns) {
+            JPanel card = createPatternCard(pattern[0], pattern[1], pattern[2]);
+            card.setAlignmentX(Component.LEFT_ALIGNMENT);
+            sidePanel.add(card);
+            sidePanel.add(Box.createVerticalStrut(8));
+        }
+
+        return sidePanel;
+    }
+
+    private JPanel createPatternCard(String num, String name, String desc) {
+        JPanel card = new JPanel(new BorderLayout(10, 0));
+        card.setBackground(ColorScheme.PRIMARY_LIGHT);
+        card.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        card.setMaximumSize(new Dimension(220, 55));
+
+        JPanel textPanel = new JPanel();
+        textPanel.setLayout(new BoxLayout(textPanel, BoxLayout.Y_AXIS));
+        textPanel.setOpaque(false);
+
+        JLabel nameLabel = new JLabel(num + ". " + name);
+        nameLabel.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        nameLabel.setForeground(Color.WHITE);
+
+        JLabel descLabel = new JLabel(desc);
+        descLabel.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        descLabel.setForeground(new Color(200, 210, 220));
+
+        textPanel.add(nameLabel);
+        textPanel.add(descLabel);
+
+        card.add(textPanel, BorderLayout.CENTER);
+
+        return card;
+    }
+
+    private Component createVerticalSeparator() {
+        JPanel sep = new JPanel();
+        sep.setPreferredSize(new Dimension(1, 30));
+        sep.setBackground(ColorScheme.BORDER_LIGHT);
+        return sep;
     }
 
     private void showUserManagement() {
@@ -95,292 +334,33 @@ public class MainFrame extends JFrame {
     }
 
     private void showAbout() {
-        String message = "Task Management Pro\n\n" +
-                "A modern task management system demonstrating:\n" +
-                "• Singleton Pattern (TaskManager, NotificationSystem)\n" +
-                "• Factory Pattern (TaskFactory, UserRoleFactory)\n" +
-                "• Observer Pattern (TaskObserver)\n" +
-                "• Strategy Pattern (Sorting/Filtering)\n" +
-                "• Command Pattern (Undo/Redo)\n" +
-                "• Decorator Pattern (Task Behaviors)\n" +
-                "• MVC Pattern (Architecture)\n\n" +
-                "© 2025 Task Management Pro";
+        String message = "Taskify\n\n" +
+            "A modern task management system demonstrating:\n\n" +
+            "- Singleton Pattern (TaskManager, NotificationSystem)\n" +
+            "- Factory Pattern (TaskFactory, UserRoleFactory)\n" +
+            "- Observer Pattern (TaskObserver)\n" +
+            "- Strategy Pattern (Sorting/Filtering)\n" +
+            "- Command Pattern (Undo/Redo)\n" +
+            "- Decorator Pattern (Task Behaviors)\n" +
+            "- MVC Pattern (Architecture)\n\n" +
+            "Taskify 2025";
 
         JOptionPane.showMessageDialog(this, message, "About",
                 JOptionPane.INFORMATION_MESSAGE);
     }
 
-    private void initializeComponents() {
-        // Table with modern styling
-        tableModel = new TaskTableModel();
-        taskTable = new JTable(tableModel);
-        taskTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        taskTable.setRowHeight(35);
-        taskTable.setShowGrid(false);
-        taskTable.setIntercellSpacing(new Dimension(0, 0));
-        taskTable.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        taskTable.setSelectionBackground(ColorScheme.TABLE_SELECTED);
-        taskTable.setSelectionForeground(ColorScheme.TEXT_PRIMARY);
-
-        // Apply custom renderer
-        CustomTableRenderer renderer = new CustomTableRenderer();
-        for (int i = 0; i < taskTable.getColumnCount(); i++) {
-            taskTable.getColumnModel().getColumn(i).setCellRenderer(renderer);
-        }
-
-        // Column widths
-        taskTable.getColumnModel().getColumn(0).setPreferredWidth(100);
-        taskTable.getColumnModel().getColumn(1).setPreferredWidth(250);
-        taskTable.getColumnModel().getColumn(2).setPreferredWidth(120);
-        taskTable.getColumnModel().getColumn(3).setPreferredWidth(100);
-        taskTable.getColumnModel().getColumn(4).setPreferredWidth(100);
-        taskTable.getColumnModel().getColumn(5).setPreferredWidth(150);
-
-        // Modern table header with custom renderer
-        JTableHeader header = taskTable.getTableHeader();
-        header.setBackground(ColorScheme.TABLE_HEADER);
-        header.setForeground(Color.WHITE);
-        header.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        header.setPreferredSize(new Dimension(header.getPreferredSize().width, 40));
-        header.setOpaque(true);
-        header.setReorderingAllowed(false);
-
-        // Custom header renderer to ensure text visibility
-        header.setDefaultRenderer(new javax.swing.table.DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable table, Object value,
-                    boolean isSelected, boolean hasFocus, int row, int column) {
-                JLabel label = new JLabel(value != null ? value.toString() : "");
-                label.setFont(new Font("Segoe UI", Font.BOLD, 13));
-                label.setForeground(Color.WHITE);
-                label.setBackground(ColorScheme.TABLE_HEADER);
-                label.setOpaque(true);
-                label.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-                label.setHorizontalAlignment(JLabel.LEFT);
-                return label;
-            }
-        });
-
-        // Modern buttons with colors
-        addButton = new ModernButton("Add Task", ColorScheme.SUCCESS);
-        editButton = new ModernButton("Edit", ColorScheme.PRIMARY);
-        deleteButton = new ModernButton("Delete", ColorScheme.DANGER);
-        undoButton = new ModernButton("Undo", new Color(189, 195, 199)); // Light gray
-        redoButton = new ModernButton("Redo", new Color(189, 195, 199)); // Light gray
-
-        // Styled ComboBoxes
-        sortComboBox = createStyledComboBox(new String[] {
-                "Sort by Date", "Sort by Priority", "Sort by Title", "Sort by Status"
-        });
-
-        filterComboBox = createStyledComboBox(new String[] {
-                "All Tasks", "To Do", "In Progress", "Completed", "Cancelled"
-        });
-
-        // Status labels
-        statusLabel = new JLabel("Ready");
-        statusLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        statusLabel.setForeground(Color.WHITE);
-        statusLabel.setBorder(BorderFactory.createEmptyBorder(5, 15, 5, 10));
-
-        taskCountLabel = new JLabel("Tasks: 0");
-        taskCountLabel.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        taskCountLabel.setForeground(ColorScheme.TEXT_PRIMARY);
-        taskCountLabel.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 15));
-    }
-
-    private JComboBox<String> createStyledComboBox(String[] items) {
-        JComboBox<String> comboBox = new JComboBox<>(items);
-        comboBox.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        comboBox.setBackground(Color.WHITE);
-        comboBox.setForeground(ColorScheme.TEXT_PRIMARY);
-        comboBox.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        return comboBox;
-    }
-
-    private void layoutComponents() {
-        setLayout(new BorderLayout(0, 0));
-
-        // Top toolbar panel with gradient background
-        JPanel toolbarPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
-        toolbarPanel.setBackground(ColorScheme.TOOLBAR_BACKGROUND);
-        toolbarPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 2, 0, ColorScheme.PRIMARY),
-                BorderFactory.createEmptyBorder(5, 10, 5, 10)));
-
-        toolbarPanel.add(addButton);
-        toolbarPanel.add(editButton);
-        toolbarPanel.add(deleteButton);
-        toolbarPanel.add(createSeparator());
-        toolbarPanel.add(undoButton);
-        toolbarPanel.add(redoButton);
-        toolbarPanel.add(createSeparator());
-
-        JLabel sortLabel = new JLabel("Sort:");
-        sortLabel.setForeground(Color.WHITE);
-        sortLabel.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        toolbarPanel.add(sortLabel);
-        toolbarPanel.add(sortComboBox);
-
-        JLabel filterLabel = new JLabel("Filter:");
-        filterLabel.setForeground(Color.WHITE);
-        filterLabel.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        toolbarPanel.add(filterLabel);
-        toolbarPanel.add(filterComboBox);
-
-        toolbarPanel.add(createSeparator());
-
-        // Add Users and Notifications buttons
-        ModernButton usersButton = new ModernButton("Users", ColorScheme.PRIMARY);
-        usersButton.addActionListener(e -> showUserManagement());
-        toolbarPanel.add(usersButton);
-
-        ModernButton notifButton = new ModernButton("Notifications", ColorScheme.WARNING);
-        notifButton.addActionListener(e -> showNotifications());
-        toolbarPanel.add(notifButton);
-
-        add(toolbarPanel, BorderLayout.NORTH);
-
-        // Center - Table with modern card style
-        JPanel centerPanel = new JPanel(new BorderLayout(0, 0));
-        centerPanel.setBackground(ColorScheme.BACKGROUND);
-        centerPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
-
-        JScrollPane scrollPane = new JScrollPane(taskTable);
-        scrollPane.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(ColorScheme.BORDER_LIGHT, 1),
-                BorderFactory.createEmptyBorder(0, 0, 0, 0)));
-        scrollPane.getViewport().setBackground(Color.WHITE);
-
-        // Add title panel above table
-        JPanel tableTitlePanel = new JPanel(new BorderLayout());
-        tableTitlePanel.setBackground(Color.WHITE);
-        tableTitlePanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 2, 0, ColorScheme.PRIMARY_LIGHT),
-                BorderFactory.createEmptyBorder(15, 20, 15, 20)));
-
-        JLabel tableTitle = new JLabel("My Tasks");
-        tableTitle.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        tableTitle.setForeground(ColorScheme.TEXT_PRIMARY);
-        tableTitlePanel.add(tableTitle, BorderLayout.WEST);
-        tableTitlePanel.add(taskCountLabel, BorderLayout.EAST);
-
-        centerPanel.add(tableTitlePanel, BorderLayout.NORTH);
-        centerPanel.add(scrollPane, BorderLayout.CENTER);
-
-        add(centerPanel, BorderLayout.CENTER);
-
-        // Bottom - Modern status bar
-        JPanel statusPanel = new JPanel(new BorderLayout());
-        statusPanel.setBackground(ColorScheme.SIDEBAR_BACKGROUND);
-        statusPanel.setBorder(BorderFactory.createMatteBorder(2, 0, 0, 0, ColorScheme.PRIMARY));
-        statusPanel.add(statusLabel, BorderLayout.WEST);
-
-        JLabel copyrightLabel = new JLabel("© 2025 Task Management Pro");
-        copyrightLabel.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        copyrightLabel.setForeground(ColorScheme.TEXT_SECONDARY);
-        copyrightLabel.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 15));
-        statusPanel.add(copyrightLabel, BorderLayout.EAST);
-
-        add(statusPanel, BorderLayout.SOUTH);
-
-        // Side panel with modern design pattern cards
-        JPanel infoPanel = new JPanel();
-        infoPanel.setLayout(new BoxLayout(infoPanel, BoxLayout.Y_AXIS));
-        infoPanel.setBackground(ColorScheme.SIDEBAR_BACKGROUND);
-        infoPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 2, 0, 0, ColorScheme.PRIMARY),
-                BorderFactory.createEmptyBorder(20, 15, 20, 15)));
-        infoPanel.setPreferredSize(new Dimension(280, 0));
-
-        JLabel patternsTitle = new JLabel("Design Patterns");
-        patternsTitle.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        patternsTitle.setForeground(Color.WHITE);
-        patternsTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-        patternsTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 20, 0));
-        infoPanel.add(patternsTitle);
-
-        String[] patterns = {
-                "1. Singleton",
-                "   TaskManager",
-                "2. Factory",
-                "   TaskFactory",
-                "3. Observer",
-                "   TaskObserver",
-                "4. Strategy",
-                "   Sort/Filter",
-                "5. Command",
-                "   Undo/Redo",
-                "6. Decorator",
-                "   Task Behaviors",
-                "7. MVC",
-                "   Architecture"
-        };
-
-        for (int i = 0; i < patterns.length; i++) {
-            JLabel label = new JLabel(patterns[i]);
-            if (i % 2 == 0) {
-                label.setFont(new Font("Segoe UI", Font.BOLD, 13));
-                label.setForeground(ColorScheme.PRIMARY_LIGHT);
-                label.setBorder(BorderFactory.createEmptyBorder(10, 0, 2, 0));
-            } else {
-                label.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-                label.setForeground(new Color(189, 195, 199));
-                label.setBorder(BorderFactory.createEmptyBorder(0, 10, 5, 0));
-            }
-            label.setAlignmentX(Component.LEFT_ALIGNMENT);
-            infoPanel.add(label);
-        }
-
-        add(infoPanel, BorderLayout.EAST);
-    }
-
-    private Component createSeparator() {
-        JSeparator separator = new JSeparator(SwingConstants.VERTICAL);
-        separator.setPreferredSize(new Dimension(2, 30));
-        separator.setForeground(ColorScheme.TEXT_SECONDARY);
-        return separator;
-    }
-
-    // Getters for components (used by controller)
-    public JTable getTaskTable() {
-        return taskTable;
-    }
-
-    public TaskTableModel getTableModel() {
-        return tableModel;
-    }
-
-    public JButton getAddButton() {
-        return addButton;
-    }
-
-    public JButton getEditButton() {
-        return editButton;
-    }
-
-    public JButton getDeleteButton() {
-        return deleteButton;
-    }
-
-    public JButton getUndoButton() {
-        return undoButton;
-    }
-
-    public JButton getRedoButton() {
-        return redoButton;
-    }
-
-    public JComboBox<String> getSortComboBox() {
-        return sortComboBox;
-    }
-
-    public JComboBox<String> getFilterComboBox() {
-        return filterComboBox;
-    }
+    public JTable getTaskTable() { return taskTable; }
+    public TaskTableModel getTableModel() { return tableModel; }
+    public JButton getAddButton() { return addButton; }
+    public JButton getEditButton() { return editButton; }
+    public JButton getDeleteButton() { return deleteButton; }
+    public JButton getUndoButton() { return undoButton; }
+    public JButton getRedoButton() { return redoButton; }
+    public JComboBox<String> getSortComboBox() { return sortComboBox; }
+    public JComboBox<String> getFilterComboBox() { return filterComboBox; }
 
     public void setStatusText(String text) {
-        statusLabel.setText(text);
+        statusLabel.setText("  " + text);
     }
 
     public void updateButtonStates(boolean canUndo, boolean canRedo) {
@@ -389,6 +369,32 @@ public class MainFrame extends JFrame {
     }
 
     public void updateTaskCount(int count) {
-        taskCountLabel.setText("Tasks: " + count);
+        taskCountLabel.setText(count + " Task" + (count != 1 ? "s" : ""));
+    }
+
+    static class RoundedBorder implements javax.swing.border.Border {
+        private int radius;
+        private Color color;
+
+        RoundedBorder(int radius, Color color) {
+            this.radius = radius;
+            this.color = color;
+        }
+
+        public Insets getBorderInsets(Component c) {
+            return new Insets(1, 1, 1, 1);
+        }
+
+        public boolean isBorderOpaque() {
+            return false;
+        }
+
+        public void paintBorder(Component c, Graphics g, int x, int y, int width, int height) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(color);
+            g2.drawRoundRect(x, y, width - 1, height - 1, radius, radius);
+            g2.dispose();
+        }
     }
 }

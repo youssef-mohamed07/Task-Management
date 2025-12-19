@@ -1,14 +1,11 @@
 package com.taskmanagement.view;
 
-import com.taskmanagement.model.TaskPriority;
-import com.taskmanagement.model.TaskStatus;
-
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 
 /**
- * Custom cell renderer for the task table with color coding.
+ * Modern custom cell renderer with color coding.
  */
 public class CustomTableRenderer extends DefaultTableCellRenderer {
 
@@ -16,12 +13,12 @@ public class CustomTableRenderer extends DefaultTableCellRenderer {
     public Component getTableCellRendererComponent(JTable table, Object value,
             boolean isSelected, boolean hasFocus,
             int row, int column) {
-        Component cell = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
 
-        // Set font
+        JLabel cell = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+
         cell.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        cell.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
 
-        // Default colors
         if (!isSelected) {
             cell.setBackground(row % 2 == 0 ? Color.WHITE : ColorScheme.TABLE_ALT_ROW);
             cell.setForeground(ColorScheme.TEXT_PRIMARY);
@@ -30,80 +27,85 @@ public class CustomTableRenderer extends DefaultTableCellRenderer {
             cell.setForeground(ColorScheme.TEXT_PRIMARY);
         }
 
-        // Color coding based on column
         if (value != null && !isSelected) {
             String columnName = table.getColumnName(column);
 
             switch (columnName) {
                 case "Priority":
-                    applyPriorityColor(cell, value.toString());
+                    stylePriorityCell(cell, value.toString());
                     break;
                 case "Status":
-                    applyStatusColor(cell, value.toString());
+                    styleStatusCell(cell, value.toString());
                     break;
                 case "Type":
-                    applyTypeStyle(cell, value.toString());
+                    styleTypeCell(cell, value.toString(), row);
                     break;
             }
         }
 
-        // Add padding
-        setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
-
         return cell;
     }
 
-    private void applyPriorityColor(Component cell, String priority) {
-        Color bgColor = switch (priority) {
-            case "Urgent" -> new Color(255, 240, 245);
-            case "High" -> new Color(255, 247, 230);
-            case "Medium" -> new Color(255, 253, 231);
-            case "Low" -> new Color(232, 245, 253);
-            default -> cell.getBackground();
-        };
+    private void stylePriorityCell(JLabel cell, String priority) {
+        cell.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        cell.setHorizontalAlignment(SwingConstants.CENTER);
 
-        Color fgColor = switch (priority) {
-            case "Urgent" -> ColorScheme.PRIORITY_URGENT;
-            case "High" -> ColorScheme.PRIORITY_HIGH;
-            case "Medium" -> ColorScheme.PRIORITY_MEDIUM;
-            case "Low" -> ColorScheme.PRIORITY_LOW;
-            default -> cell.getForeground();
-        };
-
-        cell.setBackground(bgColor);
-        cell.setForeground(fgColor);
-        cell.setFont(cell.getFont().deriveFont(Font.BOLD));
+        switch (priority) {
+            case "Urgent":
+                cell.setBackground(ColorScheme.DANGER_LIGHT);
+                cell.setForeground(ColorScheme.PRIORITY_URGENT);
+                break;
+            case "High":
+                cell.setBackground(new Color(255, 240, 230));
+                cell.setForeground(ColorScheme.PRIORITY_HIGH);
+                break;
+            case "Medium":
+                cell.setBackground(ColorScheme.WARNING_LIGHT);
+                cell.setForeground(ColorScheme.PRIORITY_MEDIUM);
+                break;
+            case "Low":
+                cell.setBackground(ColorScheme.SUCCESS_LIGHT);
+                cell.setForeground(ColorScheme.PRIORITY_LOW);
+                break;
+        }
     }
 
-    private void applyStatusColor(Component cell, String status) {
-        Color bgColor = switch (status) {
-            case "Completed" -> new Color(232, 248, 245);
-            case "In Progress" -> new Color(232, 245, 253);
-            case "To Do" -> new Color(245, 245, 245);
-            case "Cancelled" -> new Color(250, 250, 250);
-            default -> cell.getBackground();
-        };
+    private void styleStatusCell(JLabel cell, String status) {
+        cell.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        cell.setHorizontalAlignment(SwingConstants.CENTER);
 
-        Color fgColor = switch (status) {
-            case "Completed" -> ColorScheme.STATUS_COMPLETED;
-            case "In Progress" -> ColorScheme.STATUS_IN_PROGRESS;
-            case "To Do" -> ColorScheme.STATUS_TODO;
-            case "Cancelled" -> ColorScheme.STATUS_CANCELLED;
-            default -> cell.getForeground();
-        };
-
-        cell.setBackground(bgColor);
-        cell.setForeground(fgColor);
-        cell.setFont(cell.getFont().deriveFont(Font.BOLD));
+        switch (status) {
+            case "Completed":
+                cell.setBackground(ColorScheme.SUCCESS_LIGHT);
+                cell.setForeground(ColorScheme.STATUS_COMPLETED);
+                break;
+            case "In Progress":
+                cell.setBackground(ColorScheme.INFO_LIGHT);
+                cell.setForeground(ColorScheme.STATUS_IN_PROGRESS);
+                break;
+            case "To Do":
+                cell.setBackground(new Color(240, 242, 245));
+                cell.setForeground(ColorScheme.STATUS_TODO);
+                break;
+            case "Cancelled":
+                cell.setBackground(new Color(240, 242, 245));
+                cell.setForeground(ColorScheme.STATUS_CANCELLED);
+                break;
+        }
     }
 
-    private void applyTypeStyle(Component cell, String type) {
+    private void styleTypeCell(JLabel cell, String type, int row) {
+        cell.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+
         if ("Urgent".equals(type)) {
-            cell.setForeground(ColorScheme.PRIORITY_URGENT);
-            cell.setFont(cell.getFont().deriveFont(Font.BOLD));
-        } else if ("Recurring".equals(type)) {
+            cell.setForeground(ColorScheme.DANGER);
+            cell.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        } else if ("Bug".equals(type)) {
+            cell.setForeground(ColorScheme.DANGER);
+        } else if ("Feature".equals(type)) {
             cell.setForeground(ColorScheme.ACCENT);
-            cell.setFont(cell.getFont().deriveFont(Font.ITALIC));
+        } else {
+            cell.setForeground(ColorScheme.TEXT_PRIMARY);
         }
     }
 }

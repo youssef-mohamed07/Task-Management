@@ -79,39 +79,12 @@ public class TaskController implements TaskObserver {
         if (dialog.isConfirmed()) {
             String type = dialog.getTaskType();
             Task task = switch (type) {
-                case "Urgent" -> TaskFactory.createUrgentTask(
-                        dialog.getTaskTitle(),
-                        dialog.getTaskDescription(),
-                        dialog.getDueDate());
-                case "Recurring" -> TaskFactory.createRecurringTask(
-                        dialog.getTaskTitle(),
-                        dialog.getTaskDescription(),
-                        dialog.getTaskPriority(),
-                        dialog.getDueDate(),
-                        "Weekly");
-                case "Bug" -> TaskFactory.createBugTask(
-                        dialog.getTaskTitle(),
-                        dialog.getTaskDescription(),
-                        dialog.getTaskPriority(),
-                        dialog.getDueDate(),
-                        "Medium");
-                case "Feature" -> TaskFactory.createFeatureTask(
-                        dialog.getTaskTitle(),
-                        dialog.getTaskDescription(),
-                        dialog.getTaskPriority(),
-                        dialog.getDueDate(),
-                        "General");
-                case "Improvement" -> TaskFactory.createImprovementTask(
-                        dialog.getTaskTitle(),
-                        dialog.getTaskDescription(),
-                        dialog.getTaskPriority(),
-                        dialog.getDueDate(),
-                        "Code Quality");
-                default -> TaskFactory.createNormalTask(
-                        dialog.getTaskTitle(),
-                        dialog.getTaskDescription(),
-                        dialog.getTaskPriority(),
-                        dialog.getDueDate());
+                case "Urgent" -> TaskFactory.createUrgent(dialog.getTaskTitle(), dialog.getTaskDescription(), dialog.getDueDate());
+                case "Recurring" -> TaskFactory.createRecurring(dialog.getTaskTitle(), dialog.getTaskDescription(), dialog.getTaskPriority(), dialog.getDueDate(), "Weekly");
+                case "Bug" -> TaskFactory.createBug(dialog.getTaskTitle(), dialog.getTaskDescription(), dialog.getTaskPriority(), dialog.getDueDate(), "Medium");
+                case "Feature" -> TaskFactory.createFeature(dialog.getTaskTitle(), dialog.getTaskDescription(), dialog.getTaskPriority(), dialog.getDueDate(), "General");
+                case "Improvement" -> TaskFactory.createImprovement(dialog.getTaskTitle(), dialog.getTaskDescription(), dialog.getTaskPriority(), dialog.getDueDate(), "Code Quality");
+                default -> TaskFactory.createNormal(dialog.getTaskTitle(), dialog.getTaskDescription(), dialog.getTaskPriority(), dialog.getDueDate());
             };
 
             task.setStatus(dialog.getTaskStatus());
@@ -265,29 +238,9 @@ public class TaskController implements TaskObserver {
     }
 
     public void addSampleData() {
-        // Add some sample tasks to demonstrate the application
-        Task task1 = TaskFactory.createNormalTask(
-                "Complete project documentation",
-                "Write comprehensive documentation for the Task Management system",
-                com.taskmanagement.model.TaskPriority.MEDIUM,
-                LocalDateTime.now().plusDays(7));
-
-        Task task2 = TaskFactory.createUrgentTask(
-                "Fix critical bug",
-                "Resolve the issue causing application crashes",
-                LocalDateTime.now().plusHours(2));
-
-        Task task3 = TaskFactory.createRecurringTask(
-                "Weekly team meeting",
-                "Attend the weekly team standup meeting",
-                com.taskmanagement.model.TaskPriority.LOW,
-                LocalDateTime.now().plusDays(1),
-                "Weekly");
-
-        taskManager.addTask(task1);
-        taskManager.addTask(task2);
-        taskManager.addTask(task3);
-
+        taskManager.addTask(TaskFactory.createNormal("Complete project documentation", "Write docs for Task Management system", com.taskmanagement.model.TaskPriority.MEDIUM, LocalDateTime.now().plusDays(7)));
+        taskManager.addTask(TaskFactory.createUrgent("Fix critical bug", "Resolve application crashes", LocalDateTime.now().plusHours(2)));
+        taskManager.addTask(TaskFactory.createRecurring("Weekly team meeting", "Attend weekly standup", com.taskmanagement.model.TaskPriority.LOW, LocalDateTime.now().plusDays(1), "Weekly"));
         view.setStatusText("Sample tasks loaded");
     }
 }

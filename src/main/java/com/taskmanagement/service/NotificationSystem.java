@@ -8,150 +8,45 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Singleton pattern: NotificationSystem ensures consistent notification
- * delivery
- * across all tasks through a single point.
- * Thread-safe implementation for managing notifications in the application.
- */
 public class NotificationSystem {
     private static NotificationSystem instance;
-    private final List<String> notificationLog;
-    private final DateTimeFormatter formatter;
-    private boolean enabled;
+    private final List<String> log = new ArrayList<>();
+    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private boolean enabled = true;
 
-    // Private constructor prevents instantiation from other classes
-    private NotificationSystem() {
-        this.notificationLog = new ArrayList<>();
-        this.formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-        this.enabled = true;
-    }
+    private NotificationSystem() {}
 
-    /**
-     * Returns the singleton instance of NotificationSystem.
-     * Thread-safe implementation using double-checked locking.
-     */
-    public static NotificationSystem getInstance() {
-        if (instance == null) {
-            synchronized (NotificationSystem.class) {
-                if (instance == null) {
-                    instance = new NotificationSystem();
-                }
-            }
-        }
+    public static synchronized NotificationSystem getInstance() {
+        if (instance == null) instance = new NotificationSystem();
         return instance;
     }
 
-    /**
-     * Sends a notification for a task event.
-     */
-    public void notify(String message) {
-        if (!enabled) {
-            return;
+    private void log(String message, NotificationToast.NotificationType type) {
+        if (!enabled) return;
+        log.add("[" + LocalDateTime.now().format(formatter) + "] " + message);
+        switch (type) {
+            case SUCCESS -> NotificationToast.showSuccess(message);
+            case WARNING -> NotificationToast.showWarning(message);
+            case ERROR -> NotificationToast.showError(message);
+            default -> NotificationToast.showInfo(message);
         }
-        String timestamp = LocalDateTime.now().format(formatter);
-        String notification = String.format("[%s] %s", timestamp, message);
-        notificationLog.add(notification);
-        System.out.println("📢 NOTIFICATION: " + message);
-
-        // Show GUI toast notification with default theme
-        NotificationToast.showInfo(message);
     }
 
-    /**
-     * Sends a notification when a task is created.
-     */
     public void notifyTaskCreated(Task task) {
-        String message = String.format("Task created: '%s' (Priority: %s)",
-                task.getTitle(), task.getPriority());
-
-        String timestamp = LocalDateTime.now().format(formatter);
-        String notification = String.format("[%s] %s", timestamp, message);
-        notificationLog.add(notification);
-        System.out.println("📢 NOTIFICATION: " + message);
-
-        NotificationToast.showSuccess(message);
+        log("Task created: '" + task.getTitle() + "'", NotificationToast.NotificationType.SUCCESS);
     }
 
-    /**
-     * Sends a notification when a task is updated.
-     */
     public void notifyTaskUpdated(Task task) {
-        String message = String.format("Task updated: '%s' (Status: %s)",
-                task.getTitle(), task.getStatus());
-
-        String timestamp = LocalDateTime.now().format(formatter);
-        String notification = String.format("[%s] %s", timestamp, message);
-        notificationLog.add(notification);
-        System.out.println("📢 NOTIFICATION: " + message);
-
-        NotificationToast.showInfo(message);
+        log("Task updated: '" + task.getTitle() + "'", NotificationToast.NotificationType.INFO);
     }
 
-    /**
-     * Sends a notification when a task is deleted.
-     */
-    public void notifyTaskDeleted(String taskTitle) {
-        String message = String.format("Task deleted: '%s'", taskTitle);
-
-        String timestamp = LocalDateTime.now().format(formatter);
-        String notification = String.format("[%s] %s", timestamp, message);
-        notificationLog.add(notification);
-        System.out.println("📢 NOTIFICATION: " + message);
-
-        NotificationToast.showWarning(message);
+    public void notifyTaskDeleted(String title) {
+        log("Task deleted: '" + title + "'", NotificationToast.NotificationType.WARNING);
     }
 
-    /**
-     * Sends a notification when a task is due soon.
-     */
-    public void notifyTaskDueSoon(Task task) {
-        notify(String.format("⏰ Task due soon: '%s' (Due: %s)",
-                task.getTitle(), task.getDueDate().format(formatter)));
-    }
-
-    /**
-     * Sends a notification when a task is overdue.
-     */
-    public void notifyTaskOverdue(Task task) {
-        notify(String.format("⚠️ Task OVERDUE: '%s' (Was due: %s)",
-                task.getTitle(), task.getDueDate().format(formatter)));
-    }
-
-    /**
-     * Returns all notifications logged since the application started.
-     */
-    public List<String> getNotificationLog() {
-        return new ArrayList<>(notificationLog);
-    }
-
-    /**
-     * Clears the notification log.
-     */
-    public void clearLog() {
-        notificationLog.clear();
-    }
-
-    /**
-     * Enables notification delivery.
-     */
-    public void enable() {
-        this.enabled = true;
-        System.out.println("✅ Notifications enabled");
-    }
-
-    /**
-     * Disables notification delivery.
-     */
-    public void disable() {
-        this.enabled = false;
-        System.out.println("❌ Notifications disabled");
-    }
-
-    /**
-     * Returns whether notifications are currently enabled.
-     */
-    public boolean isEnabled() {
-        return enabled;
-    }
+    public List<String> getNotificationLog() { return new ArrayList<>(log); }
+    public void clearLog() { log.clear(); }
+    public void enable() { enabled = true; }
+    public void disable() { enabled = false; }
+    public boolean isEnabled() { return enabled; }
 }

@@ -24,45 +24,32 @@ public class TaskController implements TaskObserver {
     private final CommandInvoker commandInvoker;
     private TaskSortStrategy currentSortStrategy;
 
+    /**
+     * Creates the controller and initializes event handling.
+     */
     public TaskController(MainFrame view) {
         this.view = view;
         this.taskManager = TaskManager.getInstance();
         this.commandInvoker = new CommandInvoker();
         this.currentSortStrategy = new SortByDateStrategy();
 
-        // Register this controller as an observer
         taskManager.addObserver(this);
-
-        // Set up event listeners
         setupListeners();
-
-        // Initialize view state
         updateView();
     }
 
+    /**
+     * Sets up all UI event listeners.
+     */
     private void setupListeners() {
-        // Add button
         view.getAddButton().addActionListener(e -> handleAddTask());
-
-        // Edit button
         view.getEditButton().addActionListener(e -> handleEditTask());
-
-        // Delete button
         view.getDeleteButton().addActionListener(e -> handleDeleteTask());
-
-        // Undo button
         view.getUndoButton().addActionListener(e -> handleUndo());
-
-        // Redo button
         view.getRedoButton().addActionListener(e -> handleRedo());
-
-        // Sort combobox
         view.getSortComboBox().addActionListener(e -> handleSort());
-
-        // Filter combobox
         view.getFilterComboBox().addActionListener(e -> handleFilter());
 
-        // Double-click to edit
         view.getTaskTable().addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 if (evt.getClickCount() == 2) {
@@ -72,6 +59,9 @@ public class TaskController implements TaskObserver {
         });
     }
 
+    /**
+     * Handles adding a new task via dialog.
+     */
     private void handleAddTask() {
         TaskDialog dialog = new TaskDialog(view, "Add New Task");
         dialog.setVisible(true);
@@ -97,6 +87,9 @@ public class TaskController implements TaskObserver {
         }
     }
 
+    /**
+     * Handles editing the selected task.
+     */
     private void handleEditTask() {
         int selectedRow = view.getTaskTable().getSelectedRow();
         if (selectedRow == -1) {
@@ -134,6 +127,9 @@ public class TaskController implements TaskObserver {
         }
     }
 
+    /**
+     * Handles deleting the selected task.
+     */
     private void handleDeleteTask() {
         int selectedRow = view.getTaskTable().getSelectedRow();
         if (selectedRow == -1) {
@@ -160,18 +156,27 @@ public class TaskController implements TaskObserver {
         }
     }
 
+    /**
+     * Undoes the last command.
+     */
     private void handleUndo() {
         commandInvoker.undo();
         view.setStatusText("Undo performed");
         updateCommandButtons();
     }
 
+    /**
+     * Redoes the last undone command.
+     */
     private void handleRedo() {
         commandInvoker.redo();
         view.setStatusText("Redo performed");
         updateCommandButtons();
     }
 
+    /**
+     * Handles sorting tasks by selected strategy.
+     */
     private void handleSort() {
         String selected = (String) view.getSortComboBox().getSelectedItem();
 
@@ -186,12 +191,18 @@ public class TaskController implements TaskObserver {
         view.setStatusText("Sorted by: " + currentSortStrategy.getStrategyName());
     }
 
+    /**
+     * Handles filtering tasks by status.
+     */
     private void handleFilter() {
         updateView();
         String filter = (String) view.getFilterComboBox().getSelectedItem();
         view.setStatusText("Filtered: " + filter);
     }
 
+    /**
+     * Updates the view with current tasks.
+     */
     private void updateView() {
         List<Task> tasks = getFilteredTasks();
         List<Task> sortedTasks = currentSortStrategy.sort(tasks);
@@ -200,6 +211,9 @@ public class TaskController implements TaskObserver {
         updateCommandButtons();
     }
 
+    /**
+     * Gets tasks filtered by current filter selection.
+     */
     private List<Task> getFilteredTasks() {
         String filter = (String) view.getFilterComboBox().getSelectedItem();
 
@@ -212,31 +226,40 @@ public class TaskController implements TaskObserver {
         };
     }
 
+    /**
+     * Updates undo/redo button states.
+     */
     private void updateCommandButtons() {
         view.updateButtonStates(commandInvoker.canUndo(), commandInvoker.canRedo());
     }
 
-    // TaskObserver implementation
+    /** Called when a task is added. */
     @Override
     public void onTaskAdded(Task task) {
         updateView();
     }
 
+    /** Called when a task is updated. */
     @Override
     public void onTaskUpdated(Task task) {
         updateView();
     }
 
+    /** Called when a task is deleted. */
     @Override
     public void onTaskDeleted(Task task) {
         updateView();
     }
 
+    /** Called when all tasks are cleared. */
     @Override
     public void onTasksCleared() {
         updateView();
     }
 
+    /**
+     * Adds sample tasks for demonstration.
+     */
     public void addSampleData() {
         taskManager.addTask(TaskFactory.createNormal("Complete project documentation", "Write docs for Task Management system", com.taskmanagement.model.TaskPriority.MEDIUM, LocalDateTime.now().plusDays(7)));
         taskManager.addTask(TaskFactory.createUrgent("Fix critical bug", "Resolve application crashes", LocalDateTime.now().plusHours(2)));

@@ -20,6 +20,9 @@ public class CustomTableRenderer extends DefaultTableCellRenderer {
             UIConstants.PADDING_SMALL, UIConstants.PADDING_NORMAL,
             UIConstants.PADDING_SMALL, UIConstants.PADDING_NORMAL
         ));
+        
+        // Default alignment - left
+        cell.setHorizontalAlignment(SwingConstants.LEFT);
 
         if (!isSelected) {
             cell.setBackground(row % 2 == 0 ? Color.WHITE : ColorScheme.TABLE_ALT_ROW);

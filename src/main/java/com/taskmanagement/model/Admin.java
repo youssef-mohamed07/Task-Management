@@ -38,24 +38,28 @@ public class Admin extends User {
         );
     }
 
+    /** Checks if admin can manage users. */
     public boolean canManageUsers() {
         return canManageUsers;
     }
 
+    /** Sets user management permission. */
     public void setCanManageUsers(boolean canManageUsers) {
         this.canManageUsers = canManageUsers;
     }
 
+    /** Checks if admin can configure system. */
     public boolean canConfigureSystem() {
         return canConfigureSystem;
     }
 
+    /** Sets system configuration permission. */
     public void setCanConfigureSystem(boolean canConfigureSystem) {
         this.canConfigureSystem = canConfigureSystem;
     }
 
     @Override
     public String toString() {
-        return "👑 " + super.toString();
+        return "[ADMIN] " + super.toString();
     }
 }

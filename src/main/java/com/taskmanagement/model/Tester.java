@@ -45,37 +45,44 @@ public class Tester extends User {
         );
     }
 
+    /** Gets the testing type (Manual, Automation, Both). */
     public String getTestingType() {
         return testingType;
     }
 
+    /** Sets the testing type. */
     public void setTestingType(String testingType) {
         this.testingType = testingType;
     }
 
+    /** Gets the list of testing tools used. */
     public List<String> getTestingTools() {
         return testingTools;
     }
 
+    /** Sets the list of testing tools. */
     public void setTestingTools(List<String> testingTools) {
         this.testingTools = testingTools;
     }
 
+    /** Gets the total bugs found by this tester. */
     public int getBugsFound() {
         return bugsFound;
     }
 
+    /** Increments the bugs found counter. */
     public void incrementBugsFound() {
         this.bugsFound++;
     }
 
+    /** Sets the bugs found count. */
     public void setBugsFound(int bugsFound) {
         this.bugsFound = bugsFound;
     }
 
     @Override
     public String toString() {
-        return String.format("🧪 %s [%s Testing - Bugs Found: %d]", 
+        return String.format("[QA] %s [%s Testing - Bugs Found: %d]", 
             super.toString(), testingType, bugsFound);
     }
 }

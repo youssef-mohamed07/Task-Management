@@ -130,15 +130,12 @@ public class MainFrame extends JFrame {
 
         ModernButton usersBtn = new ModernButton("Users", ColorScheme.PRIMARY_MEDIUM);
         ModernButton notifBtn = new ModernButton("Notifications", ColorScheme.PRIMARY_MEDIUM);
-        ModernButton aboutBtn = new ModernButton("About", ColorScheme.PRIMARY_MEDIUM);
 
         usersBtn.addActionListener(e -> showUserManagement());
         notifBtn.addActionListener(e -> showNotifications());
-        aboutBtn.addActionListener(e -> showAbout());
 
         rightPanel.add(usersBtn);
         rightPanel.add(notifBtn);
-        rightPanel.add(aboutBtn);
 
         toolbarPanel.add(leftPanel, BorderLayout.WEST);
         toolbarPanel.add(rightPanel, BorderLayout.EAST);
@@ -270,21 +267,6 @@ public class MainFrame extends JFrame {
 
     private void showNotifications() {
         new NotificationPanel(this).setVisible(true);
-    }
-
-    private void showAbout() {
-        String message = "Taskify\n\n" +
-            "A modern task management system demonstrating:\n\n" +
-            "- Singleton Pattern (TaskManager, NotificationSystem)\n" +
-            "- Factory Pattern (TaskFactory, UserRoleFactory)\n" +
-            "- Observer Pattern (TaskObserver)\n" +
-            "- Strategy Pattern (Sorting/Filtering)\n" +
-            "- Command Pattern (Undo/Redo)\n" +
-            "- Decorator Pattern (Task Behaviors)\n" +
-            "- MVC Pattern (Architecture)\n\n" +
-            "Taskify 2025";
-
-        JOptionPane.showMessageDialog(this, message, "About", JOptionPane.INFORMATION_MESSAGE);
     }
 
     public JTable getTaskTable() { return taskTable; }

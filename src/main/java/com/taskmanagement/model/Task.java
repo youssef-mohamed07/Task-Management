@@ -15,7 +15,8 @@ public class Task {
     private TaskPriority priority;
     private LocalDateTime dueDate;
     private LocalDateTime createdDate;
-    private String type;
+    private TaskType taskType;
+    private User assignedUser;
 
     public Task(String title, String description, TaskPriority priority, LocalDateTime dueDate) {
         this.id = UUID.randomUUID().toString();
@@ -25,13 +26,19 @@ public class Task {
         this.dueDate = dueDate;
         this.status = TaskStatus.TODO;
         this.createdDate = LocalDateTime.now();
-        this.type = "Normal";
+        this.taskType = TaskType.NORMAL;
     }
 
     // Protected constructor for factory pattern
+    protected Task(String title, String description, TaskPriority priority, LocalDateTime dueDate, TaskType taskType) {
+        this(title, description, priority, dueDate);
+        this.taskType = taskType;
+    }
+
+    // Legacy constructor for backward compatibility
     protected Task(String title, String description, TaskPriority priority, LocalDateTime dueDate, String type) {
         this(title, description, priority, dueDate);
-        this.type = type;
+        this.taskType = TaskType.fromString(type);
     }
 
     // Getters and Setters
@@ -92,11 +99,31 @@ public class Task {
     }
 
     public String getType() {
-        return type;
+        return taskType.getDisplayName();
     }
 
     public void setType(String type) {
-        this.type = type;
+        this.taskType = TaskType.fromString(type);
+    }
+
+    public TaskType getTaskType() {
+        return taskType;
+    }
+
+    public void setTaskType(TaskType taskType) {
+        this.taskType = taskType;
+    }
+
+    public User getAssignedUser() {
+        return assignedUser;
+    }
+
+    public void setAssignedUser(User user) {
+        this.assignedUser = user;
+    }
+
+    public boolean isAssigned() {
+        return assignedUser != null;
     }
 
     @Override
@@ -116,7 +143,8 @@ public class Task {
 
     @Override
     public String toString() {
-        return String.format("Task{id='%s', title='%s', status=%s, priority=%s, type='%s'}",
-                id, title, status, priority, type);
+        return String.format("Task{id='%s', title='%s', status=%s, priority=%s, type='%s', assigned=%s}",
+                id, title, status, priority, taskType.getDisplayName(), 
+                assignedUser != null ? assignedUser.getName() : "Unassigned");
     }
 }

@@ -23,16 +23,25 @@ public class TaskTableModel extends AbstractTableModel {
         this.tasks = new ArrayList<>();
     }
 
+    /**
+     * Sets the list of tasks to display.
+     */
     public void setTasks(List<Task> tasks) {
         this.tasks = new ArrayList<>(tasks);
         fireTableDataChanged();
     }
 
+    /**
+     * Adds a task to the table.
+     */
     public void addTask(Task task) {
         this.tasks.add(task);
         fireTableRowsInserted(tasks.size() - 1, tasks.size() - 1);
     }
 
+    /**
+     * Updates an existing task in the table.
+     */
     public void updateTask(Task task) {
         int index = findTaskIndex(task.getId());
         if (index >= 0) {
@@ -41,6 +50,9 @@ public class TaskTableModel extends AbstractTableModel {
         }
     }
 
+    /**
+     * Removes a task from the table.
+     */
     public void removeTask(Task task) {
         int index = findTaskIndex(task.getId());
         if (index >= 0) {
@@ -49,11 +61,17 @@ public class TaskTableModel extends AbstractTableModel {
         }
     }
 
+    /**
+     * Clears all tasks from the table.
+     */
     public void clear() {
         tasks.clear();
         fireTableDataChanged();
     }
 
+    /**
+     * Gets the task at the specified row.
+     */
     public Task getTaskAt(int row) {
         if (row >= 0 && row < tasks.size()) {
             return tasks.get(row);
@@ -61,6 +79,9 @@ public class TaskTableModel extends AbstractTableModel {
         return null;
     }
 
+    /**
+     * Finds the index of a task by ID.
+     */
     private int findTaskIndex(String id) {
         for (int i = 0; i < tasks.size(); i++) {
             if (tasks.get(i).getId().equals(id)) {

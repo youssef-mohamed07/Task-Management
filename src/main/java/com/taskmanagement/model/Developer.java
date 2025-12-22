@@ -46,33 +46,39 @@ public class Developer extends User {
         );
     }
 
+    /** Gets the primary programming language. */
     public String getProgrammingLanguage() {
         return programmingLanguage;
     }
 
+    /** Sets the primary programming language. */
     public void setProgrammingLanguage(String programmingLanguage) {
         this.programmingLanguage = programmingLanguage;
     }
 
+    /** Gets the developer specialization. */
     public String getSpecialization() {
         return specialization;
     }
 
+    /** Sets the developer specialization. */
     public void setSpecialization(String specialization) {
         this.specialization = specialization;
     }
 
+    /** Gets years of experience. */
     public int getExperienceYears() {
         return experienceYears;
     }
 
+    /** Sets years of experience. */
     public void setExperienceYears(int experienceYears) {
         this.experienceYears = experienceYears;
     }
 
     @Override
     public String toString() {
-        return String.format("💻 %s [%s - %s]", super.toString(), 
+        return String.format("[DEV] %s [%s - %s]", super.toString(), 
             specialization, programmingLanguage);
     }
 }
